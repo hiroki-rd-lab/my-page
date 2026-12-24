@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>わたしの頁</title>
+  <style>
+    :root {
+      --ink: #382c24;
+      --rust: #a94427;
+      --paper: #fbf7ec;
+      --rule: #bda989;
+    }
+    * { box-sizing: border-box; }
+    .weather {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 2; width: max-content; max-width: calc(100% - 24px);
+      padding: 8px 14px; border: 1px solid var(--rule); border-radius: 999px;
+      background: rgba(251, 247, 236, .94); color: var(--ink);
+      font: 600 .9rem/1.4 "Hiragino Sans", "Yu Gothic", sans-serif; text-align: center;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", serif;
+      text-align: center;
+    }
+    .grain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      mix-blend-mode: multiply;
+      opacity: .085;
+    }
+    main {
+      width: min(92%, 960px);
+      padding: clamp(28px, 5vh, 64px) 0;
+    }
+    h1, h2, p, ul { margin: 0; }
+    svg { display: block; }
+    .rule, h2 {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .rule { gap: 22px; color: var(--rust); }
+    .rule::before, .rule::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--rule);
+    }
+    .rule svg { width: 36px; transform: rotate(-10deg); }
+    h1 {
+      width: fit-content;
+      position: relative;
+      isolation: isolate;
+      margin: clamp(20px, 3.6vh, 44px) auto 0;
+      font-size: clamp(2.6rem, 7.6vw, 4.65rem);
+      line-height: 1.28;
+      letter-spacing: .13em;
+      padding-left: .13em;
+    }
+    h1 svg {
+      position: absolute;
+      bottom: -.1em;
+      left: 0;
+      width: 100%;
+      z-index: -1;
+    }
+    .likes { margin-top: clamp(44px, 7.2vh, 74px); }
+    h2 {
+      color: var(--rust);
+      font-size: 1.24rem;
+      line-height: 1.5;
+      letter-spacing: .16em;
+      padding-left: .16em;
+      gap: 15px;
+    }
+    h2 svg { width: 21px; }
+    h2 svg:last-child { transform: scaleX(-1); }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: clamp(15px, 2.6vh, 32px);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    li {
+      font-size: clamp(1rem, 2.1vw, 1.36rem);
+      font-weight: 600;
+      line-height: 1.6;
+      letter-spacing: .07em;
+    }
+    .drawing {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 3.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    li svg { width: 90%; margin: 0 auto 12px; }
+    .note {
+      position: relative;
+      isolation: isolate;
+      margin: clamp(40px, 7.5vh, 80px) 2% 0;
+      padding: 32px 0 35px;
+      background: #f5e8c9;
+      border-radius: 3px 7px 4px 5px;
+      box-shadow: 0 2px 0 #e6d5b1;
+    }
+    .ribbon {
+      position: absolute;
+      width: 33px;
+      top: -3px;
+      left: 6%;
+    }
+    .peek {
+      position: absolute;
+      width: 18%;
+      bottom: 0;
+      right: 3%;
+      z-index: -1;
+    }
+    .note h2 { font-size: 1.08rem; }
+    .note p {
+      margin-top: 10px;
+      font-size: clamp(1rem, 2.1vw, 1.35rem);
+      font-weight: 600;
+      letter-spacing: .055em;
+      line-height: 1.7;
+    }
+    .recent { margin-top: clamp(32px, 6vh, 64px); }
+    .recent ol {
+      width: fit-content;
+      max-width: min(100%, 38rem);
+      margin: 12px auto 0;
+      padding: 0;
+      list-style: none;
+    }
+    .recent li {
+      display: block;
+      padding: 8px 0;
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.8;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .recent li + li { border-top: 1px dashed var(--rule); }
+    .recent time {
+      color: var(--rust);
+      font-size: .88em;
+      margin-right: .5em;
+      white-space: nowrap;
+    }
+    .walking-cat {
+      position: fixed;
+      z-index: 4;
+      left: 8px;
+      bottom: 5px;
+      width: 54px;
+      height: 54px;
+      padding: 3px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      animation: cat-walk 26s linear infinite alternate;
+    }
+    .walking-cat svg { width: 100%; height: 100%; overflow: visible; }
+    .walking-cat .body { fill: #171512; }
+    .walking-cat .leg { transform-box: fill-box; transform-origin: top center; animation: step .22s ease-in-out infinite alternate; }
+    .walking-cat .leg:nth-of-type(even) { animation-delay: -.22s; }
+    .cat-bubble {
+      position: fixed;
+      z-index: 5;
+      left: 12px;
+      bottom: 64px;
+      max-width: min(320px, calc(100vw - 24px));
+      padding: 10px 14px;
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      background: #fffdf7;
+      color: var(--ink);
+      box-shadow: 0 3px 12px #382c2422;
+      font-size: .95rem;
+    }
+    .cat-bubble[hidden] { display: none; }
+    @keyframes cat-walk { to { left: calc(100vw - 62px); } }
+    @keyframes step { to { transform: rotate(24deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .walking-cat, .walking-cat .leg { animation: none; }
+    }
+    @media (max-width: 640px) {
+      main { width: min(91%, 440px); padding: 26px 0 30px; }
+      .rule { gap: 14px; }
+      .rule svg { width: 29px; }
+      h1 { font-size: clamp(2.2rem, 11vw, 3rem); margin-top: 16px; }
+      .likes { margin-top: 34px; }
+      h2 { font-size: 1.05rem; }
+      ul { grid-template-columns: 1fr; margin-top: 10px; gap: 5px; }
+      li {
+        display: flex;
+        align-items: center;
+        font-size: clamp(.94rem, 4.3vw, 1.18rem);
+        text-align: left;
+        gap: 5%;
+      }
+      li svg { flex: none; width: 44%; margin: 0 0 0 2%; }
+      .note { margin: 26px 0 0; padding: 22px 0 57px; }
+      .note h2 { font-size: .96rem; }
+      .note p { margin-top: 6px; font-size: clamp(.8rem, 3.95vw, 1.06rem); letter-spacing: .01em; }
+      .ribbon { width: 22px; }
+      .peek { width: 91px; }
+      .recent time { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="weather" id="weather" aria-live="polite">東京の天気を取得中…</aside>
+  <!-- 紙の粒と、挿絵に使う小さな飾り -->
+  <svg class="grain" aria-hidden="true">
+    <defs>
+      <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".83" numOctaves="3" stitchTiles="stitch"/></filter>
+      <pattern id="fibres" width="160" height="160" patternUnits="userSpaceOnUse">
+        <rect width="160" height="160" filter="url(#paper)"/>
+      </pattern>
+      <path id="spark" d="M0-11Q1-2 8 0Q1 2 0 11Q-1 2-8 0Q-1-2 0-11Z" fill="#dea03c" stroke="none"/>
+      <path id="rays" d="M3 3l7 5M1 13l8 1M5 23l6-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#fibres)"/>
+  </svg>
+
+  <main>
+    <header>
+      <div class="rule" aria-hidden="true">
+        <svg viewBox="0 0 40 36" fill="currentColor">
+          <ellipse cx="5" cy="14" rx="4" ry="6" transform="rotate(-26 5 14)"/>
+          <ellipse cx="14" cy="7" rx="4.3" ry="6.5" transform="rotate(-10 14 7)"/>
+          <ellipse cx="26" cy="7" rx="4.3" ry="6.5" transform="rotate(10 26 7)"/>
+          <ellipse cx="35" cy="14" rx="4" ry="6" transform="rotate(26 35 14)"/>
+          <path d="M20 15C14 15 13 20 9 24C4 30 9 37 15 34Q20 32 25 34C32 37 36 29 31 24C27 20 26 15 20 15Z"/>
+        </svg>
+      </div>
+      <h1>わたしの頁<svg viewBox="0 0 420 20" aria-hidden="true">
+        <path fill="#f1c668" d="M5 11Q161-3 407 6L416 11L375 12L402 16Q210 9 10 19L17 15L2 16Z"/>
+      </svg></h1>
+    </header>
+
+    <section class="likes">
+      <h2>
+        <svg viewBox="0 0 13 26" aria-hidden="true"><use href="#rays"/></svg>
+        好きな物
+        <svg viewBox="0 0 13 26" aria-hidden="true"><use href="#rays"/></svg>
+      </h2>
+      <ul>
+        <li>
+          <svg class="drawing" viewBox="0 0 280 200" aria-hidden="true">
+            <ellipse cx="141" cy="171" rx="123" ry="10" fill="#e8d9ba" stroke="none"/>
+            <!-- ひなた -->
+            <g transform="translate(61 37)" stroke="#d99031" stroke-width="3">
+              <circle r="13" fill="#f6c458" stroke="none"/>
+              <path d="M0-21v-6M-16-15l-5-5M-21 0h-7M-17 15l-5 5M16-15l5-5M21 0h6"/>
+            </g>
+            <use href="#spark" x="234" y="53"/>
+            <use href="#spark" transform="translate(253 74) scale(.61)"/>
+            <!-- 背中としま模様 -->
+            <path fill="#e99a52" d="M89 110C101 74 135 49 180 54C226 56 251 89 250 127C249 169 205 174 148 166L92 157Z"/>
+            <path fill="#aa532d" stroke="none" d="M136 62Q147 57 155 57Q152 81 157 95Q143 89 136 62M168 55L184 56Q177 75 180 85Q168 80 168 55M199 60L213 67Q201 78 201 91Q194 87 199 60"/>
+            <path fill="#fff6df" stroke="none" d="M110 150Q137 103 171 115Q193 120 208 149L167 166L119 162Z"/>
+            <path d="M167 129Q185 92 216 111" stroke-width="3"/>
+            <path fill="#efaa61" d="M244 105C268 138 247 171 210 174C187 176 164 174 149 169C133 164 138 145 154 145C177 146 212 154 222 130"/>
+            <path fill="#aa532d" stroke="none" d="M186 150Q184 160 190 173L177 172Q172 160 175 149M212 144Q209 157 217 171L204 173Q198 160 201 148M228 123Q236 123 254 134L251 146Q240 133 228 132Z"/>
+            <path fill="#fff6df" stroke="none" d="M163 148Q155 160 163 170C134 168 137 142 163 148Z"/>
+            <!-- 前足 -->
+            <path fill="#fff9e9" d="M86 151C116 132 155 136 153 158C152 174 142 176 105 172L80 167Z"/>
+            <path d="M135 173q-2-8 3-11M144 171q-1-6 2-8" stroke-width="2.5"/>
+            <path fill="#fff9e9" d="M45 140C25 144 26 166 47 170C70 174 103 178 105 161Q106 152 93 145Z"/>
+            <path d="M85 172q-2-7 2-10M95 170q-1-5 2-7" stroke-width="2.5"/>
+            <!-- 寝顔 -->
+            <g transform="rotate(-7 89 114)">
+              <path fill="#f0a65c" d="M39 99Q33 78 40 61Q42 55 62 76Q79 68 105 75Q125 52 131 60Q138 73 135 98C154 138 123 155 86 155C44 156 19 135 39 99Z"/>
+              <path fill="#da7964" stroke="none" d="M45 71L55 81L43 90ZM115 81L126 69L128 90Z"/>
+              <path fill="#ad552e" stroke="none" d="M68 76Q69 91 76 94L77 74M82 73Q82 94 88 97L93 74M99 75L99 94Q106 90 109 76M34 115l20 5-20 4M139 112l-19 6 19 3"/>
+              <path fill="#fff9e9" stroke="none" d="M39 135Q59 142 72 127C87 108 93 109 106 126Q117 140 134 134Q124 153 86 153Q52 154 39 135Z"/>
+              <path d="M52 110Q60 119 70 110M103 110Q112 119 120 109"/>
+              <path fill="#382c24" d="M83 123Q87 121 91 123L87 127Z" stroke-width="2"/>
+              <path d="M87 127Q83 135 77 130M87 127Q92 135 97 130M46 126l-24-3M46 132l-21 5M128 125l23-4M127 131l20 5" stroke-width="2.5"/>
+              <path d="M54 126l9 1M111 126l8-1" stroke="#de8367" stroke-width="5"/>
+            </g>
+          </svg>
+          ひなたで眠る猫
+        </li>
+        <li>
+          <svg class="drawing" viewBox="0 0 280 200" aria-hidden="true">
+            <ellipse cx="139" cy="172" rx="112" ry="10" fill="#e8d9ba" stroke="none"/>
+            <use href="#spark" x="49" y="66"/>
+            <use href="#spark" transform="translate(68 43) scale(.63)"/>
+            <use href="#spark" transform="translate(213 47) scale(.8)"/>
+            <!-- 湯気 -->
+            <path d="M108 53C86 36 126 29 109 12M135 46C122 32 152 25 142 8M158 52C146 41 172 35 165 21" stroke="#ad8a6b" stroke-width="3.5"/>
+            <!-- 受け皿 -->
+            <path fill="#507780" d="M23 145Q32 178 128 179Q226 178 235 145Z"/>
+            <ellipse cx="129" cy="144" rx="106" ry="26" fill="#fffaea"/>
+            <ellipse cx="129" cy="143" rx="92" ry="20" stroke="#628389" stroke-width="2.4"/>
+            <ellipse cx="128" cy="146" rx="63" ry="12" fill="#d4c8ad" stroke="none"/>
+            <!-- 持ち手とカップ -->
+            <path fill="#416c76" fill-rule="evenodd" d="M184 90C202 65 236 75 232 101C230 123 208 134 176 132L181 118C198 121 218 110 217 97Q214 82 185 108Z"/>
+            <path fill="#416c76" d="M62 76C63 110 68 152 122 154C173 156 192 133 194 76Z"/>
+            <path fill="#294e59" stroke="none" d="M183 89Q181 133 140 151Q190 147 192 85M78 122Q92 143 119 151Q91 150 78 122Z"/>
+            <ellipse cx="128" cy="76" rx="66" ry="18" fill="#fff8e1"/>
+            <ellipse cx="128" cy="76" rx="55" ry="12" fill="#905232" stroke-width="2.8"/>
+            <path fill="#503226" d="M79 80Q113 66 176 80Q160 88 128 88Q96 88 79 80Z" stroke="none"/>
+            <path d="M92 76q9-4 23-4M122 71h4" stroke="#f9d59a" stroke-width="2.5"/>
+            <path d="M72 94l3 11m2 6 1 3M199 84q10-7 19-2" stroke="#95b4b5" stroke-width="3"/>
+            <!-- カップの花柄 -->
+            <g transform="translate(127 123)" stroke="none" fill="#fff5d6">
+              <ellipse cy="-10" rx="5.5" ry="8"/>
+              <ellipse cy="-10" rx="5.5" ry="8" transform="rotate(60)"/>
+              <ellipse cy="-10" rx="5.5" ry="8" transform="rotate(120)"/>
+              <ellipse cy="-10" rx="5.5" ry="8" transform="rotate(180)"/>
+              <ellipse cy="-10" rx="5.5" ry="8" transform="rotate(240)"/>
+              <ellipse cy="-10" rx="5.5" ry="8" transform="rotate(300)"/>
+              <circle r="6.5" fill="#efb543"/>
+              <path d="M-24 1q-13 3-14-11Q-26-10-24 1M24 1q13 3 14-11Q26-10 24 1" fill="#f1c76c"/>
+              <circle cx="-29" cy="8" r="2.3"/><circle cx="29" cy="8" r="2.3"/>
+            </g>
+            <g fill="#b86e40" stroke-width="2.8">
+              <ellipse cx="211" cy="171" rx="14" ry="9" transform="rotate(25 211 171)"/>
+              <path d="M200 165q5 8 12 6t11 5"/>
+              <ellipse cx="240" cy="159" rx="15" ry="9.5" transform="rotate(-37 240 159)"/>
+              <path d="M229 168q2-7 11-9t11-9"/>
+            </g>
+          </svg>
+          朝の珈琲
+        </li>
+        <li>
+          <svg class="drawing" viewBox="0 0 280 200" aria-hidden="true">
+            <ellipse cx="144" cy="174" rx="113" ry="9" fill="#e8d9ba" stroke="none"/>
+            <use href="#spark" x="50" y="70"/>
+            <use href="#spark" transform="translate(73 45) scale(.6)"/>
+            <!-- 本からのぞく葉 -->
+            <g fill="#799365" stroke-width="3">
+              <path d="M159 77Q179 34 224 23M187 43l-4-20M193 39l25 5M171 57l-11-14"/>
+              <path d="M201 33Q206 12 239 13Q228 35 201 33Z"/>
+              <path d="M186 39Q163 30 175 7Q191 16 186 39Z"/>
+              <path d="M198 41Q223 33 238 51Q212 61 198 41Z"/>
+              <path d="M170 56Q148 55 145 31Q168 34 170 56Z"/>
+              <path d="M176 56Q196 46 211 64Q188 72 176 56Z"/>
+            </g>
+            <!-- いちばん下の本 -->
+            <g transform="rotate(2 136 147)">
+              <path fill="#bd5436" d="M232 121H61Q39 121 39 145T60 169H232Q240 167 236 161L228 158V132L236 129Q239 122 232 121Z"/>
+              <path fill="#fff1d4" d="M232 130H102Q88 144 102 160H232Q225 147 232 130Z"/>
+              <path d="M113 140h52m12 0h47M120 151h88" stroke="#c39866" stroke-width="2"/>
+              <path d="M61 129q-9 16 0 31M70 129q-8 15 0 31" stroke="#f3bf62" stroke-width="3.5"/>
+              <path fill="#cc583a" stroke-width="2.8" d="M159 143Q166 151 162 184L175 175L186 183Q191 154 182 143Z"/>
+            </g>
+            <!-- 真ん中の本 -->
+            <g transform="rotate(-4 144 107)">
+              <path fill="#e8b150" d="M56 86H221Q241 85 242 107T221 129H55Q49 127 53 121L60 118V97L53 94Q49 88 56 86Z"/>
+              <path fill="#fff5dd" d="M56 94H187Q201 106 188 121H56Q64 106 56 94Z"/>
+              <path d="M64 102h65m12 0h36M84 112h104" stroke="#c39866" stroke-width="2"/>
+              <path d="M210 94q8 13 0 27M219 94q8 14 0 27" stroke-width="2.5"/>
+            </g>
+            <!-- いちばん上の本 -->
+            <g transform="rotate(5 127 79)">
+              <path fill="#537984" d="M212 53H75Q53 53 53 74Q53 96 75 96H214Q221 93 216 88L209 86V63L216 60Q219 54 212 53Z"/>
+              <path fill="#fff3d6" d="M212 61H111Q98 75 111 88H212Q205 74 212 61Z"/>
+              <path d="M117 69h43m11 0h34M132 79h74" stroke="#c39866" stroke-width="2"/>
+              <path d="M74 60q-9 15 0 29M94 60q-9 13 0 29" stroke="#f0c064" stroke-width="3"/>
+              <path fill="#f0c064" stroke="none" d="M81 66l5 8-5 8-5-8Z"/>
+            </g>
+          </svg>
+          何度も開いた本
+        </li>
+      </ul>
+    </section>
+
+    <section class="note">
+      <svg class="ribbon" viewBox="0 0 33 60" aria-hidden="true">
+        <path fill="#bb4d32" d="M0 0H33V59L16 47L0 59Z"/>
+        <path stroke="#e99a73" stroke-dasharray="3 3" d="M4 1V49M29 1V49"/>
+      </svg>
+      <h2>今作りたい物</h2>
+      <p>本からしっぽがのぞく、猫のしおり。</p>
+      <svg class="drawing peek" viewBox="0 0 174 104" aria-hidden="true">
+        <path fill="#eda45b" d="M47 111C22 98 3 77 10 46C15 24 41 23 42 42C43 53 29 56 30 69Q31 86 66 91L77 110"/>
+        <path fill="#ab552e" stroke="none" d="M12 45Q25 39 39 50L33 58Q22 49 10 56ZM10 70Q18 64 28 66L30 75Q20 74 13 82ZM23 95Q26 85 35 84L44 90Q36 93 34 104Z"/>
+        <path fill="#eda45b" d="M55 111Q51 93 59 78Q57 55 65 42Q69 39 87 59Q108 53 126 60Q143 40 149 44Q155 52 153 79Q160 92 157 111"/>
+        <path fill="#ad552e" stroke="none" d="M90 60L98 58L97 74ZM102 58H112L107 78ZM117 59L125 61L117 73Z"/>
+        <path fill="#da7964" stroke="none" d="M67 54L78 65L65 71ZM135 65L146 55L147 73Z"/>
+        <path fill="#fff9e9" stroke="none" d="M66 105Q87 105 97 94Q106 84 115 94Q128 107 148 105Z"/>
+        <path d="M83 85v4M130 85v4" stroke-width="5.5"/>
+        <path d="M103 94h7l-3 3Z" fill="#382c24" stroke-width="2"/>
+        <path d="M70 93l-22-4M70 98l-21 2M144 93l22-4M144 98l22 2" stroke-width="2.4"/>
+      </svg>
+    </section>
+
+    <section class="recent">
+      <h2>
+        <svg viewBox="0 0 13 26" aria-hidden="true"><use href="#rays"/></svg>
+        さいきんの覚え書き
+        <svg viewBox="0 0 13 26" aria-hidden="true"><use href="#rays"/></svg>
+      </h2>
+      <ol id="recent-memos">
+        <li><time>2026-12-25</time> はじめて道具を作った</li>
+      </ol>
+    </section>
+  </main>
+  <button class="walking-cat" id="walking-cat" type="button" aria-label="猫の覚え書きを見る">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path class="body" d="M12 43c-8-2-10-10-7-15 2-3 6-2 6 1 0 2-3 3-3 5 0 3 5 3 9 2l4-9 2-15 10 8c6-3 13-3 19 0l9-8 2 17c3 7-1 15-9 17l-2 9h-6l-1-8H29l-2 8h-6l-1-11c-2 0-5 0-8-1Z"/>
+      <path fill="#fbf7ec" d="M22 34v2m19-2v2" stroke="#fbf7ec" stroke-width="3" stroke-linecap="round"/>
+      <path fill="#171512" d="M29 40h6l-3 3Z"/>
+      <g class="body leg"><path d="M24 46v10h4V45Z"/></g><g class="body leg"><path d="M43 46v10h4V45Z"/></g>
+    </svg>
+  </button>
+  <div class="cat-bubble" id="cat-bubble" role="status" hidden></div>
+  <script>
+    (() => {
+      const box = document.getElementById("weather");
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=1";
+      const weatherText = code => {
+        if (code === 0) return "晴れ";
+        if ([1, 2].includes(code)) return "晴れ時々くもり";
+        if (code === 3) return "くもり";
+        if ([45, 48].includes(code)) return "霧";
+        if ([51, 53, 55, 56, 57].includes(code)) return "霧雨";
+        if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "雨";
+        if ([71, 73, 75, 77, 85, 86].includes(code)) return "雪";
+        if ([95, 96, 99].includes(code)) return "雷雨";
+        return "天気情報";
+      };
+      fetch(url, { cache: "no-store" })
+        .then(response => {
+          if (!response.ok) throw new Error("weather unavailable");
+          return response.json();
+        })
+        .then(data => {
+          const day = data.daily;
+          if (!day || !day.time || !day.time[0]) throw new Error("weather unavailable");
+          box.textContent = `東京・今日 ${weatherText(day.weather_code[0])}　${Math.round(day.temperature_2m_min[0])}〜${Math.round(day.temperature_2m_max[0])}°C`;
+        })
+        .catch(() => { box.textContent = "東京の天気を取得できませんでした"; });
+    })();
+    (() => {
+      const cat = document.getElementById("walking-cat");
+      const bubble = document.getElementById("cat-bubble");
+      cat.addEventListener("click", () => {
+        const notes = [...document.querySelectorAll("#recent-memos li")]
+          .map(item => item.textContent.trim()).filter(Boolean);
+        bubble.textContent = notes.length ? notes[Math.floor(Math.random() * notes.length)] : "覚え書きはまだないよ";
+        bubble.hidden = false;
+        bubble.style.left = `${Math.max(12, Math.min(cat.getBoundingClientRect().left, innerWidth - bubble.offsetWidth - 12))}px`;
+      });
+      document.addEventListener("click", event => {
+        if (!cat.contains(event.target) && !bubble.contains(event.target)) bubble.hidden = true;
+      });
+    })();
+  </script>
+</body>
+</html>

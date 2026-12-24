@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>みずねこ</string>
+    <key>CFBundleDisplayName</key>
+    <string>みずねこ</string>
+    <key>CFBundleExecutable</key>
+    <string>Mizuneko</string>
+    <key>CFBundleIconFile</key>
+    <string>Mizuneko.icns</string>
+    <key>CFBundleIdentifier</key>
+    <string>local.nekojuku.mizuneko</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>ja</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>LSMultipleInstancesProhibited</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+</dict>
+</plist>
